@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Rastreio ML — Mapa Limpo",
+  "version": "1.0.0",
+  "description": "Abre o rastreio do Mercado Livre em uma aba dedicada ao mapa.",
+  "permissions": [],
+  "host_permissions": [
+    "https://*.mercadolivre.com.br/*",
+    "https://mercadolivre.com.br/*",
+    "https://*.mercadolibre.com/*",
+    "https://mercadolibre.com/*"
+  ],
+  "action": {
+    "default_title": "Abrir mapa do Mercado Livre",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [{
+    "matches": [
+      "https://*.mercadolivre.com.br/*",
+      "https://mercadolivre.com.br/*",
+      "https://*.mercadolibre.com/*",
+      "https://mercadolibre.com/*"
+    ],
+    "js": ["map-only.js"],
+    "run_at": "document_idle"
+  }]
+}
