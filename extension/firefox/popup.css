@@ -1,0 +1,11 @@
+*{box-sizing:border-box}
+body{width:330px;margin:0;background:#f5f7fb;color:#202733;font:14px system-ui,sans-serif}
+main{padding:18px}
+h1{margin:0 0 8px;font-size:19px}
+p{line-height:1.45;color:#566174}
+label{display:block;margin:14px 0 6px;font-weight:600}
+input{width:100%;padding:10px;border:1px solid #c8d0dc;border-radius:8px;font:inherit}
+button{width:100%;margin-top:10px;padding:11px;border:0;border-radius:8px;background:#3483fa;color:white;font:600 14px system-ui;cursor:pointer}
+button:hover{background:#246bd2}
+#status{min-height:18px;font-size:12px}
+small{display:block;color:#6c7584;line-height:1.4}
