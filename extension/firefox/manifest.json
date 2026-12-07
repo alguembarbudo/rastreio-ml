@@ -3,7 +3,10 @@
   "name": "Rastreio ML + iFood — Janela Limpa",
   "version": "1.3.0",
   "description": "Abre acompanhamentos do Mercado Livre e iFood em uma janela limpa e tenta isolar o mapa.",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
   "optional_host_permissions": [
     "https://*.mercadolivre.com.br/*",
     "https://*.mercadolibre.com/*",
@@ -14,11 +17,20 @@
     "gecko": {
       "id": "rastreio-ml-map-only@alguembarbudo",
       "strict_min_version": "140.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "action": {
     "default_title": "Abrir rastreio em janela limpa",
     "default_popup": "popup.html"
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
   }
 }
