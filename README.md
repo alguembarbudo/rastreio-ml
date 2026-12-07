@@ -53,7 +53,7 @@ O suporte e o texto dos menus variam conforme navegador e versão do sistema. A 
 - Não há servidor próprio, banco de dados, telemetria nem analytics.
 - O endereço é validado localmente e aberto diretamente no site do Mercado Livre.
 - O login é feito no próprio site do Mercado Livre, fora desta página. O projeto não captura credenciais.
-- A página salva o último endereço no armazenamento local do navegador para facilitar o próximo acesso. Isso pode ser removido limpando os dados deste site.
+- A versão web não salva o endereço digitado: o campo inicia vazio sempre que a página é aberta.
 - O aplicativo Windows legado salva o último endereço e os cookies de sessão que o próprio site grava na pasta `~/.rastreio_ml`.
 - Só são aceitos endereços HTTPS dos domínios `mercadolivre.com.br` e `mercadolibre.com`.
 

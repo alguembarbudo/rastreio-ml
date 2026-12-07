@@ -38,20 +38,6 @@
     }
   }
 
-  function rememberUrl(value) {
-    try {
-      localStorage.setItem("ultimaUrl", value);
-    } catch (_) {
-      // O armazenamento local pode estar desativado; o app continua funcionando.
-    }
-  }
-
-  try {
-    input.value = localStorage.getItem("ultimaUrl") || "";
-  } catch (_) {
-    // O campo permanece vazio quando o armazenamento não está disponível.
-  }
-
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const value = input.value.trim();
@@ -66,7 +52,6 @@
       return;
     }
 
-    rememberUrl(value);
     fallbackLink.href = value;
     fallbackLink.hidden = false;
 
@@ -104,7 +89,6 @@
       return;
     }
 
-    rememberUrl(value);
     setMessage(
       "Se o navegador perguntar, permita abrir o aplicativo Rastreio ML do Windows.",
       "success"
