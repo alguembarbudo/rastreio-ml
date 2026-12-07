@@ -66,18 +66,41 @@ A extensão só pede permissões de acesso ao domínio do serviço quando você 
 
 **Atenção:** a instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla. O isolamento visual depende da estrutura real do mapa na página e precisa ser confirmado em um pedido ativo do iFood.
 
-## Mapa isolado em uma nova aba (Chrome/Edge/Brave)
+## Extensões para desktop: Firefox, Chrome, Edge e Chromium
 
-A pasta `extension/chromium` contém uma extensão Manifest V3 para navegadores Chromium. Ela abre o link informado em uma nova aba e injeta o isolamento do mapa nessa própria página, sem depender do aplicativo Windows.
+O projeto mantém duas compilações da extensão, com o mesmo mecanismo de identificação e isolamento do mapa:
 
-1. Abra `chrome://extensions` (ou `edge://extensions`).
+- `extension/firefox`: Firefox (Manifest V3).
+- `extension/chromium`: Chrome, Microsoft Edge, Brave e outros navegadores Chromium (Manifest V3 com service worker).
+
+As duas versões aceitam links HTTPS do Mercado Livre e a rota de acompanhamento do iFood. Abrem uma janela especial sem as barras normais do navegador, deixam a aba original intacta e tentam expandir o mapa reconhecido. Pressione **Esc** na janela limpa para restaurar a página completa.
+
+### Instalar no Firefox
+
+1. Abra `about:debugging#/runtime/this-firefox`.
+2. Clique em **Carregar extensão temporária…**.
+3. Selecione `extension/firefox/manifest.json`.
+4. Clique no ícone **Rastreio ML + iFood — Janela Limpa**, informe o link ou use a página de acompanhamento já aberta.
+
+A instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla.
+
+### Instalar no Chrome, Edge ou Brave
+
+1. Abra `chrome://extensions` no Chrome/Brave ou `edge://extensions` no Edge.
 2. Ative **Modo do desenvolvedor**.
-3. Clique em **Carregar sem compactação** e selecione a pasta `extension/chromium` deste repositório.
-4. Clique no ícone **Rastreio ML — Mapa Limpo**, cole o link HTTPS e escolha **Abrir mapa**.
+3. Clique em **Carregar sem compactação**.
+4. Selecione a pasta `extension/chromium`.
+5. Clique no ícone da extensão, cole o link HTTPS e escolha **Abrir mapa**.
 
-O campo da extensão começa vazio. A extensão só atua nos domínios do Mercado Livre listados no manifesto. Ela espera o elemento do Google Maps aparecer; se a estrutura da página mudar ou o Mercado Livre deixar de usar esse elemento, a aba poderá mostrar a página completa. A extensão não lê nem armazena credenciais. Se o site pedir login, faça-o diretamente no Mercado Livre.
+O Chromium usa um service worker para que a abertura da janela e a injeção do detector continuem mesmo quando o popup da extensão fecha. O mecanismo de mapa fica dentro da página de acompanhamento e observa o carregamento dinâmico do site por até dois minutos.
 
-**Compatibilidade:** Chrome, Edge e outros navegadores Chromium para desktop. A extensão não é instalada no iPhone/iPad e não substitui a experiência PWA no Android. A extensão é carregada localmente pelo modo de desenvolvedor; ainda não está publicada nas lojas dos navegadores.
+### Sistemas operacionais e limites
+
+As extensões de desktop são independentes do sistema operacional e foram estruturadas para Windows, Linux e macOS, desde que o navegador compatível esteja disponível. **A compilação Chromium ainda não foi validada em execução real**, pois não dispomos de testes em Chrome/Edge nesta etapa; o código e o empacotamento serão verificados automaticamente no GitHub Actions.
+
+No Android, use a PWA ou um navegador que ofereça suporte próprio a extensões Chromium; não presumimos suporte universal. No iPhone/iPad, use a PWA pelo Safari. A extensão de desktop não é um pacote de extensão Safari/iOS.
+
+A extensão pede acesso aos domínios somente quando você solicita abrir o acompanhamento. O login, se necessário, ocorre diretamente no site oficial. Se o site não exibir mapa ou alterar sua estrutura, a extensão mantém a página completa em vez de ocultar conteúdo arbitrariamente.
 
 ## Instalação PWA
 
