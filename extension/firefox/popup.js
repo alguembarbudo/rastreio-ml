@@ -120,6 +120,18 @@ form.addEventListener("submit", async (event) => {
       throw new Error("A janela abriu, mas não foi possível preparar o mapa: " + injectionError.error.message);
     }
 
+    const diagnostic = await browser.scripting.executeScript({
+      target: { tabId },
+      func: () => window.__rastreioMlCleanWindowDebug || null
+    });
+    const state = diagnostic && diagnostic[0] && diagnostic[0].result;
+    if (!state) {
+      throw new Error("O arquivo foi injetado, mas o diagnóstico não apareceu. A página pode estar em um frame diferente ou ter sido recarregada.");
+    }
+    if (state.state === "unsupported-host") {
+      throw new Error("O script abriu na página errada: " + state.host);
+    }
+
     window.close();
   } catch (error) {
     status.textContent = error && error.message
