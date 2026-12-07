@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida o pacote WebExtension do Firefox sem dependências externas."""
+"""Valida o comportamento sob demanda da extensão Firefox."""
 import json
 from pathlib import Path
 
@@ -11,23 +11,30 @@ assert manifest["action"]["default_popup"] == "popup.html"
 assert manifest["browser_specific_settings"]["gecko"]["id"]
 assert manifest["browser_specific_settings"]["gecko"]["strict_min_version"]
 assert manifest["browser_specific_settings"]["gecko"]["data_collection_permissions"]["required"] == ["none"]
-assert manifest.get("permissions", []) == []
-assert all(host.startswith("https://") for host in manifest["host_permissions"])
-assert any("mercadolivre.com.br" in host for host in manifest["host_permissions"])
-assert any("mercadolibre.com" in host for host in manifest["host_permissions"])
+assert set(manifest["permissions"]) == {"activeTab", "scripting"}
+assert "host_permissions" not in manifest
+assert "content_scripts" not in manifest
 
 for name in ("popup.html", "popup.css", "popup.js", "map-only.js"):
     assert (ROOT / name).is_file(), f"Arquivo ausente: {name}"
 
-popup = (ROOT / "popup.html").read_text(encoding="utf-8")
-assert 'id="url"' in popup and "value=" not in popup
+popup_html = (ROOT / "popup.html").read_text(encoding="utf-8")
+assert 'id="url"' in popup_html and "value=" not in popup_html
+assert "Abrir página normalmente" in popup_html
+assert "Isolar mapa desta página" in popup_html
 
-script = (ROOT / "popup.js").read_text(encoding="utf-8")
-assert 'url.protocol === "https:"' in script
-assert "browser.tabs.create" in script
+popup_js = (ROOT / "popup.js").read_text(encoding="utf-8")
+assert 'url.protocol === "https:"' in popup_js
+assert "browser.tabs.create" in popup_js
+assert "browser.scripting.executeScript" in popup_js
+assert 'files: ["map-only.js"]' in popup_js
 
 injector = (ROOT / "map-only.js").read_text(encoding="utf-8")
 assert 'document.querySelector(".gm-style")' in injector
-assert "MutationObserver" in injector
+assert 'return "map_not_found"' in injector
+assert 'return "restored"' in injector
+assert 'return "isolated"' in injector
+assert "MutationObserver" not in injector
+assert "setInterval" not in injector
 
-print("Extensão Firefox validada com sucesso.")
+print("Extensão Firefox sob demanda validada com sucesso.")
