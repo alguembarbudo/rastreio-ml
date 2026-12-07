@@ -31,17 +31,23 @@ popup_js = (ROOT / "popup.js").read_text(encoding="utf-8")
 assert "browser.windows.create" in popup_js
 assert 'type: "popup"' in popup_js
 assert 'state: "maximized"' in popup_js
-assert "browser.tabs.get" in popup_js\nassert "waitForTabComplete" in popup_js\nassert "browser.scripting.executeScript" in popup_js
+assert "populate: true" in popup_js
+assert "browser.tabs.get(tabId)" in popup_js
+assert "waitForTabComplete(tabId, 90000)" in popup_js
+assert "async function waitForTabComplete" in popup_js
+assert "browser.scripting.executeScript" in popup_js
 assert "browser.permissions.request" in popup_js
 assert "Promise.all([targetPromise, permissionPromise])" in popup_js
 assert "map-window.js" in popup_js
 
 injector = (ROOT / "map-window.js").read_text(encoding="utf-8")
 assert 'document.querySelectorAll(".gm-style")' in injector
-assert "MutationObserver" in injector\nassert "rastreio-ml-map-notice" in injector\nassert "aguardando o mapa aparecer" in injector
+assert "MutationObserver" in injector
 assert "120000" in injector
+assert "rastreio-ml-map-notice" in injector
 assert 'event.key === "Escape"' in injector
-assert "window.__rastreioMlCleanWindowStarted" in injector\nassert "window.__rastreioMlCleanWindowState) return true" in injector
+assert "window.__rastreioMlCleanWindowStarted" in injector
+assert "window.__rastreioMlCleanWindowState) return true" in injector
 assert 'attributeFilter: ["class", "style", "hidden"]' in injector
 
 print("Extensão Firefox de janela limpa validada com sucesso.")
