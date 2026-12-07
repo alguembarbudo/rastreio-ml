@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida extensão Firefox de janela limpa e isolamento apenas na janela secundária."""
+"""Valida suporte Firefox para Mercado Livre/iFood e janela limpa."""
 import json
 from pathlib import Path
 
@@ -16,16 +16,21 @@ assert set(manifest["permissions"]) == {"activeTab", "scripting"}
 assert "content_scripts" not in manifest
 assert "host_permissions" not in manifest
 optional = set(manifest["optional_host_permissions"])
-assert "https://*.mercadolivre.com.br/*" in optional
-assert "https://*.mercadolibre.com/*" in optional
+for origin in (
+    "https://*.mercadolivre.com.br/*",
+    "https://*.mercadolibre.com/*",
+    "https://ifood.com.br/*",
+    "https://*.ifood.com.br/*",
+):
+    assert origin in optional
 
 for name in ("popup.html", "popup.css", "popup.js", "map-window.js"):
     assert (ROOT / name).is_file(), f"Arquivo ausente: {name}"
 
 popup_html = (ROOT / "popup.html").read_text(encoding="utf-8")
 assert 'id="tracking-url"' in popup_html and "value=" not in popup_html
-assert "Abrir em janela limpa" in popup_html
-assert "página de acompanhamento no Firefox normal" in popup_html
+assert "Mercado Livre e iFood" in popup_html
+assert "Nem todo pedido disponibiliza mapa" in popup_html
 
 popup_js = (ROOT / "popup.js").read_text(encoding="utf-8")
 assert "browser.windows.create" in popup_js
@@ -37,17 +42,26 @@ assert "waitForTabComplete(tabId, 90000)" in popup_js
 assert "async function waitForTabComplete" in popup_js
 assert "browser.scripting.executeScript" in popup_js
 assert "browser.permissions.request" in popup_js
-assert "Promise.all([targetPromise, permissionPromise])" in popup_js
-assert "map-window.js" in popup_js
+assert "https://*.ifood.com.br/*" in popup_js
+assert "url.pathname" in popup_js
+assert r"^/pedido/[^/]+/acompanhar/?$" in popup_js
+assert "window.close()" in popup_js
 
 injector = (ROOT / "map-window.js").read_text(encoding="utf-8")
-assert 'document.querySelectorAll(".gm-style")' in injector
+assert 'host.endsWith(".ifood.com.br")' in injector
+for selector in (
+    ".gm-style",
+    ".mapboxgl-map",
+    ".maplibregl-map",
+    ".leaflet-container",
+    ".ol-viewport",
+    ".H_mapContainer",
+):
+    assert selector in injector
 assert "MutationObserver" in injector
 assert "120000" in injector
-assert "rastreio-ml-map-notice" in injector
+assert "O iFood não exibiu um mapa reconhecido" in injector
 assert 'event.key === "Escape"' in injector
 assert "window.__rastreioMlCleanWindowStarted" in injector
-assert "window.__rastreioMlCleanWindowState) return true" in injector
-assert 'attributeFilter: ["class", "style", "hidden"]' in injector
 
-print("Extensão Firefox de janela limpa validada com sucesso.")
+print("Extensão Firefox ML+iFood validada estruturalmente.")
