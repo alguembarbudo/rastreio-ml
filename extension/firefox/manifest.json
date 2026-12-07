@@ -1,11 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Rastreio ML — Mapa Limpo",
-  "version": "1.1.0",
-  "description": "Isola o mapa somente quando você solicitar na aba atual.",
+  "name": "Rastreio ML — Janela Limpa",
+  "version": "1.2.0",
+  "description": "Abre o rastreio em uma janela do Firefox sem barras do navegador e isola o mapa.",
   "permissions": [
     "activeTab",
     "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*.mercadolivre.com.br/*",
+    "https://*.mercadolibre.com/*"
   ],
   "browser_specific_settings": {
     "gecko": {
@@ -17,7 +21,7 @@
     }
   },
   "action": {
-    "default_title": "Rastreio ML — controlar mapa",
+    "default_title": "Abrir rastreio em janela limpa",
     "default_popup": "popup.html"
   }
 }
