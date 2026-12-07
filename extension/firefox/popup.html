@@ -10,16 +10,16 @@
 <body>
   <main>
     <h1>Janela limpa do rastreio</h1>
-    <p>Abre a página em outra janela do Firefox, sem barra de endereço, abas, menus ou favoritos. A aba original permanece intacta.</p>
+    <p>Primeiro entre na compra e abra a página de acompanhamento no Firefox normal. Depois, use a extensão para copiar essa página para uma janela sem barra de endereço, abas, menus ou favoritos. A página original permanece intacta.</p>
     <form id="open-form">
-      <label for="tracking-url">Link da compra ou do rastreio (opcional)</label>
+      <label for="tracking-url">Link do acompanhamento (opcional)</label>
       <input id="tracking-url" type="url" inputmode="url" autocomplete="url"
         autocapitalize="off" spellcheck="false"
         placeholder="Vazio = usar a página atual">
       <button id="open-window" type="submit">Abrir em janela limpa</button>
     </form>
     <p id="status" role="status" aria-live="polite"></p>
-    <small>Para melhor resultado, use quando o acompanhamento estiver aberto. O mapa será isolado somente na nova janela. Pressione Esc nessa janela para restaurar a página completa.</small>
+    <small>O mapa só será isolado na nova janela quando aparecer. Se você ainda estiver na página geral da compra, abra primeiro o acompanhamento na janela normal. Pressione Esc na janela limpa para restaurar a página completa.</small>
   </main>
 </body>
 </html>
