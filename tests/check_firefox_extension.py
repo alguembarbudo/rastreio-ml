@@ -25,7 +25,7 @@ for name in ("popup.html", "popup.css", "popup.js", "map-window.js"):
 popup_html = (ROOT / "popup.html").read_text(encoding="utf-8")
 assert 'id="tracking-url"' in popup_html and "value=" not in popup_html
 assert "Abrir em janela limpa" in popup_html
-assert "Abra primeiro" in popup_html
+assert "página de acompanhamento no Firefox normal" in popup_html
 
 popup_js = (ROOT / "popup.js").read_text(encoding="utf-8")
 assert "browser.windows.create" in popup_js
