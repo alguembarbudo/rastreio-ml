@@ -102,7 +102,7 @@
   observer = new MutationObserver(() => {
     findMap();
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
 
   timeoutId = setTimeout(() => {
     if (observer) observer.disconnect();
