@@ -1,27 +1,25 @@
 {
   "manifest_version": 3,
   "name": "Rastreio ML — Mapa Limpo",
-  "version": "1.0.0",
-  "description": "Abre o rastreio do Mercado Livre em uma aba dedicada ao mapa.",
-  "permissions": [],
-  "host_permissions": [
-    "https://*.mercadolivre.com.br/*",
-    "https://mercadolivre.com.br/*",
-    "https://*.mercadolibre.com/*",
-    "https://mercadolibre.com/*"
+  "version": "1.1.0",
+  "description": "Abre acompanhamentos do Mercado Livre e iFood em uma janela limpa e tenta isolar o mapa.",
+  "permissions": [
+    "scripting"
   ],
+  "host_permissions": [],
   "action": {
     "default_title": "Abrir mapa do Mercado Livre",
     "default_popup": "popup.html"
   },
-  "content_scripts": [{
-    "matches": [
-      "https://*.mercadolivre.com.br/*",
-      "https://mercadolivre.com.br/*",
-      "https://*.mercadolibre.com/*",
-      "https://mercadolibre.com/*"
-    ],
-    "js": ["map-only.js"],
-    "run_at": "document_idle"
-  }]
+  "optional_host_permissions": [
+    "https://*.mercadolivre.com.br/*",
+    "https://mercadolivre.com.br/*",
+    "https://*.mercadolibre.com/*",
+    "https://mercadolibre.com/*",
+    "https://ifood.com.br/*",
+    "https://*.ifood.com.br/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }
