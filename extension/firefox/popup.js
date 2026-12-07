@@ -27,42 +27,47 @@ function validTrackingUrl(value) {
   }
 }
 
-async function getTargetUrl() {
-  const typed = input.value.trim();
-  if (typed) {
-    if (!validTrackingUrl(typed)) {
-      throw new Error("Cole um endereço HTTPS válido do Mercado Livre.");
+function currentTabUrl() {
+  return browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
+    const tab = tabs[0];
+    if (!tab || !tab.url || !validTrackingUrl(tab.url)) {
+      throw new Error("Abra primeiro a página de acompanhamento do Mercado Livre no Firefox, ou cole o link acima.");
     }
-    return typed;
-  }
-
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (!tab || !tab.url || !validTrackingUrl(tab.url)) {
-    throw new Error("Abra primeiro a página da compra ou do rastreio no Mercado Livre, ou cole o link acima.");
-  }
-  return tab.url;
-}
-
-async function ensureSitePermission() {
-  const existing = await browser.permissions.contains({ origins: OPTIONAL_ORIGINS });
-  if (existing) return true;
-  return browser.permissions.request({ origins: OPTIONAL_ORIGINS });
+    return tab.url;
+  });
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+
+  const typedUrl = input.value.trim();
+  if (typedUrl && !validTrackingUrl(typedUrl)) {
+    status.textContent = "Cole um endereço HTTPS válido do Mercado Livre.";
+    input.focus();
+    return;
+  }
+
   button.disabled = true;
   status.textContent = "Preparando a janela limpa…";
 
+  // Inicia a solicitação de permissão diretamente no clique do usuário.
+  const targetPromise = typedUrl ? Promise.resolve(typedUrl) : currentTabUrl();
+  let permissionPromise;
   try {
-    const targetUrl = await getTargetUrl();
+    permissionPromise = browser.permissions.request({ origins: OPTIONAL_ORIGINS });
+  } catch (error) {
+    status.textContent = "O Firefox não conseguiu solicitar a permissão para o Mercado Livre.";
+    button.disabled = false;
+    return;
+  }
 
-    status.textContent = "O Firefox solicitará acesso ao domínio do Mercado Livre para recortar o mapa apenas na nova janela.";
-    const granted = await ensureSitePermission();
+  try {
+    const [targetUrl, granted] = await Promise.all([targetPromise, permissionPromise]);
     if (!granted) {
-      throw new Error("A permissão para o Mercado Livre não foi concedida. Nenhuma janela foi aberta.");
+      throw new Error("A permissão para acessar o Mercado Livre não foi concedida. Nenhuma janela foi aberta.");
     }
 
+    status.textContent = "Abrindo a janela sem barras do navegador…";
     const cleanWindow = await browser.windows.create({
       url: targetUrl,
       type: "popup",
@@ -72,7 +77,7 @@ form.addEventListener("submit", async (event) => {
 
     const tabId = cleanWindow.tabs && cleanWindow.tabs[0] && cleanWindow.tabs[0].id;
     if (typeof tabId !== "number") {
-      throw new Error("A janela foi aberta, mas não consegui identificar a aba para preparar o mapa.");
+      throw new Error("A janela foi aberta, mas não consegui identificar a página para preparar o mapa.");
     }
 
     const results = await browser.scripting.executeScript({
@@ -84,7 +89,6 @@ form.addEventListener("submit", async (event) => {
       throw new Error("A janela abriu, mas o Firefox não conseguiu preparar o mapa: " + injectionError.error.message);
     }
 
-    status.textContent = "Janela limpa aberta. O mapa será expandido quando aparecer; a página original não foi alterada.";
     window.close();
   } catch (error) {
     status.textContent = error && error.message
