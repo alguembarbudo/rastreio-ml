@@ -1,0 +1,53 @@
+name: Validar e empacotar extensões
+
+on:
+  push:
+    branches: ["main", "feature/map-only-browser-extension"]
+    paths:
+      - "extension/**"
+      - ".github/workflows/extensions.yml"
+  pull_request:
+    paths:
+      - "extension/**"
+      - ".github/workflows/extensions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar manifestos JSON
+        run: |
+          python - <<'PY'
+          import json
+          for path in ("extension/firefox/manifest.json", "extension/chromium/manifest.json"):
+              with open(path, encoding="utf-8") as file:
+                  manifest = json.load(file)
+              assert manifest["manifest_version"] == 3, path
+              print(f"OK: {path}")
+          PY
+
+      - name: Validar sintaxe JavaScript
+        run: |
+          find extension/firefox extension/chromium -name '*.js' -print0 | while IFS= read -r -d '' file; do
+            node --check "$file"
+            echo "OK: $file"
+          done
+
+      - name: Empacotar extensões
+        run: |
+          mkdir -p dist
+          cd extension/firefox && zip -qr ../../dist/rastreio-ml-firefox.zip . && cd ../..
+          cd extension/chromium && zip -qr ../../dist/rastreio-ml-chromium.zip . && cd ../..
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastreio-ml-extensoes-desktop
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
