@@ -38,22 +38,23 @@ O executável atual é exclusivo do Windows. Ele não é o instalador de Linux, 
 
 ## Firefox: janela limpa com o mapa
 
-A extensão abre uma cópia da página atual em uma janela especial do Firefox, sem a interface normal do navegador: barra de endereço, abas, menus e favoritos. A aba original permanece aberta e sem modificações. Na janela nova, o script espera o Google Maps aparecer e então tenta expandi-lo para ocupar a janela. O isolamento não é executado na página original.
+A extensão abre uma cópia da página de acompanhamento em uma janela especial do Firefox, sem a interface normal do navegador: barra de endereço, abas, menus e favoritos. A aba original permanece aberta e sem modificações.
 
-### Instalar para testar no Firefox
+### Como usar
 
-1. Baixe o código desta branch em **Code → Download ZIP** e extraia.
-2. No Firefox, abra `about:debugging`.
-3. Entre em **Este Firefox**.
-4. Clique em **Carregar extensão temporária…**.
-5. Selecione `extension/firefox/manifest.json`.
-6. Abra a página da compra ou do rastreio no Firefox normal.
-7. Clique no ícone da extensão e em **Abrir em janela limpa**. Deixe o campo vazio para copiar a página atual ou cole um link HTTPS válido do Mercado Livre.
-8. Quando o Firefox pedir permissão para acessar os domínios do Mercado Livre, permita para a extensão funcionar na janela limpa.
+1. Navegue no Firefox normal até a página de acompanhamento em que o mapa aparece.
+2. Clique no ícone da extensão **Rastreio ML — Janela Limpa**.
+3. Deixe o campo vazio para copiar a página atual ou cole o link do acompanhamento.
+4. Clique em **Abrir em janela limpa**.
+5. Na primeira utilização, permita o acesso aos domínios do Mercado Livre quando o Firefox perguntar.
+6. A janela nova tentará expandir o mapa quando o Google Maps estiver visível.
+7. Pressione **Esc** na janela limpa para restaurar a página completa.
 
-Na janela nova, o mapa é isolado somente quando o elemento do Google Maps estiver visível. Se nenhum mapa aparecer em até dois minutos, o script para de procurar e deixa a página completa na janela. Pressione **Esc** na janela limpa para restaurar o conteúdo completo. A aba original nunca é alterada.
+O recorte só é executado na janela secundária, aberta após o seu clique. A aba original nunca recebe esse script. Se o mapa não aparecer em até dois minutos, a janela conserva a página completa. Para evitar perder o acompanhamento durante a navegação, abra primeiro a página de rastreio na janela normal e só depois peça a janela limpa.
 
-A janela usa o tipo `popup` da API `browser.windows.create()`, que remove a interface normal do navegador (barra de endereço, barras de ferramentas e abas). A moldura e os controles da janela do próprio Windows podem continuar visíveis.
+A janela usa o tipo `popup` da API `browser.windows.create()`, que remove a interface normal do navegador (barra de endereço, barras de ferramentas e abas). A moldura e os controles nativos do Windows podem continuar visíveis.
+
+A extensão pede permissão de acesso aos domínios do Mercado Livre somente quando você solicita a janela limpa. Não registra `content_scripts` automáticos e não executa código na página original.
 
 **Atenção:** a instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla. O isolamento depende de o site apresentar um mapa acessível pelo seletor `.gm-style`; mudanças no HTML do Mercado Livre podem impedir o recorte.
 
