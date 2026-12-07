@@ -36,27 +36,35 @@ A versão Python/pywebview continua disponível para Windows e mantém a experi�
 
 O executável atual é exclusivo do Windows. Ele não é o instalador de Linux, macOS, Android ou iOS.
 
-## Firefox: janela limpa com o mapa
+## Firefox: janela limpa para Mercado Livre e iFood
 
 A extensão abre uma cópia da página de acompanhamento em uma janela especial do Firefox, sem a interface normal do navegador: barra de endereço, abas, menus e favoritos. A aba original permanece aberta e sem modificações.
 
 ### Como usar
 
-1. Navegue no Firefox normal até a página de acompanhamento em que o mapa aparece.
-2. Clique no ícone da extensão **Rastreio ML — Janela Limpa**.
+1. No Firefox normal, abra o acompanhamento do pedido.
+2. Clique no ícone da extensão **Rastreio ML + iFood — Janela Limpa**.
 3. Deixe o campo vazio para copiar a página atual ou cole o link do acompanhamento.
 4. Clique em **Abrir em janela limpa**.
-5. Na primeira utilização, permita o acesso aos domínios do Mercado Livre quando o Firefox perguntar.
-6. A janela nova tentará expandir o mapa quando o Google Maps estiver visível.
+5. Na primeira utilização, permita o acesso aos domínios do serviço solicitado.
+6. A janela nova procura um mapa conhecido e tenta expandi-lo para ocupar a tela.
 7. Pressione **Esc** na janela limpa para restaurar a página completa.
 
-O recorte só é executado na janela secundária, aberta após o seu clique. A aba original nunca recebe esse script. Se o mapa não aparecer em até dois minutos, a janela conserva a página completa. Para evitar perder o acompanhamento durante a navegação, abra primeiro a página de rastreio na janela normal e só depois peça a janela limpa.
+### iFood
+
+O acompanhamento web do consumidor usa a rota `www.ifood.com.br/pedido/<id>/acompanhar`. A extensão só aceita essa rota no iFood; abrir a página inicial ou outra seção do iFood não dispara o recorte. O site é uma aplicação de página única, portanto abra primeiro o pedido e sua tela de acompanhamento no Firefox normal.
+
+O detector reconhece elementos comuns de Google Maps, Mapbox, MapLibre, Leaflet, OpenLayers e HERE Maps. Isso permite tentar o recorte sem presumir que o iFood usa sempre o mesmo fornecedor. **Não temos um pedido ativo para confirmar qual elemento aparece no acompanhamento atual do iFood.** Se não houver mapa nessa modalidade de entrega, ou se o site usar um componente ainda não reconhecido, a janela mostra um aviso e mantém a página inteira intacta. Nem todo pedido dispõe de mapa ao vivo.
+
+### Mercado Livre
+
+Continua aceitando links HTTPS dos domínios oficiais do Mercado Livre. O recorte usa os mesmos detectores de mapas compatíveis.
 
 A janela usa o tipo `popup` da API `browser.windows.create()`, que remove a interface normal do navegador (barra de endereço, barras de ferramentas e abas). A moldura e os controles nativos do Windows podem continuar visíveis.
 
-A extensão pede permissão de acesso aos domínios do Mercado Livre somente quando você solicita a janela limpa. Não registra `content_scripts` automáticos e não executa código na página original.
+A extensão só pede permissões de acesso ao domínio do serviço quando você solicita a janela limpa. Não registra `content_scripts` automáticos e não executa código na página original.
 
-**Atenção:** a instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla. O isolamento depende de o site apresentar um mapa acessível pelo seletor `.gm-style`; mudanças no HTML do Mercado Livre podem impedir o recorte.
+**Atenção:** a instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla. O isolamento visual depende da estrutura real do mapa na página e precisa ser confirmado em um pedido ativo do iFood.
 
 ## Mapa isolado em uma nova aba (Chrome/Edge/Brave)
 
@@ -90,7 +98,7 @@ O suporte e o texto dos menus variam conforme navegador e versão do sistema. A 
 - O login é feito no próprio site do Mercado Livre, fora desta página. O projeto não captura credenciais.
 - A versão web não salva o endereço digitado: o campo inicia vazio sempre que a página é aberta.
 - O aplicativo Windows legado salva o último endereço e os cookies de sessão que o próprio site grava na pasta `~/.rastreio_ml`.
-- Só são aceitos endereços HTTPS dos domínios `mercadolivre.com.br` e `mercadolibre.com`.
+- Na extensão Firefox, são aceitos endereços HTTPS do Mercado Livre e a rota oficial de acompanhamento do iFood. A página web principal continua limitada ao Mercado Livre.
 
 ## Desenvolvimento e validação
 
