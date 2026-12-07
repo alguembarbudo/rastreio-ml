@@ -120,19 +120,32 @@ form.addEventListener("submit", async (event) => {
       throw new Error("A janela abriu, mas não foi possível preparar o mapa: " + injectionError.error.message);
     }
 
-    const diagnostic = await browser.scripting.executeScript({
-      target: { tabId },
-      func: () => window.__rastreioMlCleanWindowDebug || null
-    });
-    const state = diagnostic && diagnostic[0] && diagnostic[0].result;
-    if (!state) {
-      throw new Error("O arquivo foi injetado, mas o diagnóstico não apareceu. A página pode estar em um frame diferente ou ter sido recarregada.");
-    }
-    if (state.state === "unsupported-host") {
-      throw new Error("O script abriu na página errada: " + state.host);
+    const deadline = Date.now() + 120000;
+    let state = null;
+    while (Date.now() < deadline) {
+      const diagnostic = await browser.scripting.executeScript({
+        target: { tabId },
+        func: () => window.__rastreioMlCleanWindowDebug || null
+      });
+      state = diagnostic && diagnostic[0] && diagnostic[0].result;
+      if (state && state.state === "map-found") {
+        status.textContent = "Mapa identificado. Janela preparada!";
+        window.close();
+        return;
+      }
+      if (state && state.state === "unsupported-host") {
+        throw new Error("O script abriu na página errada: " + state.host);
+      }
+      status.textContent = state && state.state === "searching"
+        ? "Página carregada. Aguardando o mapa aparecer…"
+        : "Aguardando o script de mapa iniciar…";
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
 
-    window.close();
+    const details = state
+      ? " Estado: " + state.state + (state.notice ? " Aviso: " + state.notice : "")
+      : " O script não informou seu estado.";
+    throw new Error("Não foi possível identificar o mapa após 2 minutos. A janela do site continua aberta para não perder o acompanhamento." + details);
   } catch (error) {
     status.textContent = error && error.message
       ? error.message
