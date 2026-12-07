@@ -80,6 +80,10 @@ form.addEventListener("submit", async (event) => {
       throw new Error("A janela foi aberta, mas não consegui identificar a página para preparar o mapa.");
     }
 
+    status.textContent = "Aguardando o Mercado Livre terminar de carregar…";
+    await waitForTabComplete(tabId, 90000);
+
+    status.textContent = "Procurando o mapa na janela limpa…";
     const results = await browser.scripting.executeScript({
       target: { tabId },
       files: ["map-window.js"]
