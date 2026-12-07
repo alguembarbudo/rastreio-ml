@@ -1,0 +1,83 @@
+name: Assinar e publicar extensão Firefox
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sign-firefox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verificar credenciais
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          test -n "$AMO_JWT_ISSUER" || { echo "::error::Configure o secret AMO_JWT_ISSUER."; exit 1; }
+          test -n "$AMO_JWT_SECRET" || { echo "::error::Configure o secret AMO_JWT_SECRET."; exit 1; }
+
+      - name: Instalar web-ext
+        run: npm install --global web-ext@10
+
+      - name: Validar extensão
+        run: web-ext lint --source-dir extension/firefox
+
+      - name: Solicitar assinatura não listada da Mozilla
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          web-ext sign \
+            --source-dir extension/firefox \
+            --artifacts-dir web-ext-artifacts \
+            --channel unlisted \
+            --api-key "$AMO_JWT_ISSUER" \
+            --api-secret "$AMO_JWT_SECRET"
+
+      - name: Preparar XPI e manifesto de atualização
+        id: package
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./extension/firefox/manifest.json').version")"
+          XPI="$(find web-ext-artifacts -maxdepth 1 -type f -name '*.xpi' -print -quit)"
+          test -n "$XPI" || { echo "::error::A Mozilla não retornou um arquivo XPI assinado."; exit 1; }
+          mkdir -p dist
+          ASSET="rastreio-ml-firefox-v${VERSION}.xpi"
+          cp "$XPI" "dist/$ASSET"
+          node - "$VERSION" "$ASSET" <<'NODE'
+          const fs = require("fs");
+          const [version, asset] = process.argv.slice(2);
+          const id = "rastreio-ml-map-only@alguembarbudo";
+          const updateLink = `https://github.com/alguembarbudo/rastreio-ml/releases/download/firefox-v${version}/${asset}`;
+          const data = {addons:{[id]:{updates:[{version,update_link:updateLink}]}}};
+          fs.writeFileSync("extension/firefox/updates.json", JSON.stringify(data,null,2)+"\n");
+          NODE
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar XPI assinado e atualizar canal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extension/firefox/updates.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update signed Firefox extension feed"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          gh release create "firefox-v${{ steps.package.outputs.version }}" \
+            "dist/${{ steps.package.outputs.asset }}" \
+            --title "Rastreio ML Firefox v${{ steps.package.outputs.version }}" \
+            --notes "Extensão Firefox assinada pela Mozilla para instalação permanente. Distribuição não listada."
