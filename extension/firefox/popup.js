@@ -5,36 +5,54 @@ const input = document.getElementById("tracking-url");
 const button = document.getElementById("open-window");
 const status = document.getElementById("status");
 
-const ALLOWED_HOSTS = [
-  "mercadolivre.com.br",
-  "mercadolibre.com"
-];
 const OPTIONAL_ORIGINS = [
   "https://*.mercadolivre.com.br/*",
-  "https://*.mercadolibre.com/*"
+  "https://*.mercadolibre.com/*",
+  "https://ifood.com.br/*",
+  "https://*.ifood.com.br/*"
 ];
 
-function validTrackingUrl(value) {
-  try {
-    const url = new URL(value);
-    const host = url.hostname.toLowerCase();
-    const allowed = ALLOWED_HOSTS.some((root) =>
-      host === root || host.endsWith("." + root)
-    );
-    return url.protocol === "https:" && allowed && !url.username && !url.password;
-  } catch {
-    return false;
-  }
+function hostMatches(host, root) {
+  return host === root || host.endsWith("." + root);
 }
 
-function currentTabUrl() {
-  return browser.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
-    const tab = tabs[0];
-    if (!tab || !tab.url || !validTrackingUrl(tab.url)) {
-      throw new Error("Abra primeiro a página de acompanhamento do Mercado Livre no Firefox, ou cole o link acima.");
+function parseTrackingUrl(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Cole um endereço HTTPS válido do Mercado Livre ou iFood.");
+  }
+
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== "https:" || url.username || url.password) {
+    throw new Error("O link precisa usar HTTPS e não pode conter credenciais.");
+  }
+
+  if (hostMatches(host, "mercadolivre.com.br") ||
+      hostMatches(host, "mercadolibre.com")) {
+    return { url: url.href, provider: "Mercado Livre" };
+  }
+
+  if (hostMatches(host, "ifood.com.br")) {
+    if (!/^\/pedido\/[^/]+\/acompanhar\/?$/i.test(url.pathname)) {
+      throw new Error("No iFood, abra Pedidos → Acompanhar pedido. A extensão aceita a página /pedido/…/acompanhar, não a página inicial.");
     }
-    return tab.url;
-  });
+    return { url: url.href, provider: "iFood" };
+  }
+
+  throw new Error("Use um link HTTPS do Mercado Livre ou da página de acompanhamento do iFood.");
+}
+
+async function getCurrentTarget() {
+  const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+  const tab = tabs[0];
+
+  if (!tab || !tab.url) {
+    throw new Error("Não encontrei a página atual. Abra um acompanhamento ou cole o link.");
+  }
+
+  return parseTrackingUrl(tab.url);
 }
 
 async function waitForTabComplete(tabId, timeoutMs) {
@@ -53,36 +71,31 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const typedUrl = input.value.trim();
-  if (typedUrl && !validTrackingUrl(typedUrl)) {
-    status.textContent = "Cole um endereço HTTPS válido do Mercado Livre.";
-    input.focus();
-    return;
-  }
-
   button.disabled = true;
   status.textContent = "Preparando a janela limpa…";
 
-  const targetPromise = typedUrl ? Promise.resolve(typedUrl) : currentTabUrl();
   let permissionPromise;
-
   try {
-    // A solicitação começa diretamente no clique do usuário, como exige a API.
     permissionPromise = browser.permissions.request({ origins: OPTIONAL_ORIGINS });
   } catch {
-    status.textContent = "O Firefox não conseguiu solicitar a permissão para o Mercado Livre.";
+    status.textContent = "O Firefox não conseguiu solicitar a permissão aos sites.";
     button.disabled = false;
     return;
   }
 
   try {
-    const [targetUrl, granted] = await Promise.all([targetPromise, permissionPromise]);
+    const targetPromise = typedUrl
+      ? Promise.resolve(parseTrackingUrl(typedUrl))
+      : getCurrentTarget();
+
+    const [target, granted] = await Promise.all([targetPromise, permissionPromise]);
     if (!granted) {
-      throw new Error("A permissão para acessar o Mercado Livre não foi concedida. Nenhuma janela foi aberta.");
+      throw new Error("A permissão para acessar o serviço não foi concedida. Nenhuma janela foi aberta.");
     }
 
-    status.textContent = "Abrindo uma janela sem barras do navegador…";
+    status.textContent = "Abrindo o acompanhamento do " + target.provider + "…";
     const cleanWindow = await browser.windows.create({
-      url: targetUrl,
+      url: target.url,
       type: "popup",
       state: "maximized",
       focused: true,
@@ -94,10 +107,10 @@ form.addEventListener("submit", async (event) => {
       throw new Error("A janela foi aberta, mas o Firefox não retornou a aba para preparar o mapa.");
     }
 
-    status.textContent = "Aguardando o Mercado Livre terminar de carregar…";
+    status.textContent = "Aguardando o site terminar de carregar…";
     await waitForTabComplete(tabId, 90000);
 
-    status.textContent = "Procurando o mapa na janela limpa…";
+    status.textContent = "Procurando um mapa reconhecido…";
     const results = await browser.scripting.executeScript({
       target: { tabId },
       files: ["map-window.js"]
