@@ -2,13 +2,15 @@
   "use strict";
 
   const host = location.hostname.toLowerCase();
+  const debug = window.__rastreioMlCleanWindowDebug = { state: "started", host, href: location.href };
   const isMercadoLivre = host === "mercadolivre.com.br" ||
     host.endsWith(".mercadolivre.com.br") ||
     host === "mercadolibre.com" ||
     host.endsWith(".mercadolibre.com");
   const isIFood = host === "ifood.com.br" || host.endsWith(".ifood.com.br");
 
-  if ((!isMercadoLivre && !isIFood) || window.__rastreioMlCleanWindowStarted) return;
+  if (!isMercadoLivre && !isIFood) { debug.state = "unsupported-host"; return; }
+  if (window.__rastreioMlCleanWindowStarted) { debug.state = "already-started"; return; }
   window.__rastreioMlCleanWindowStarted = true;
 
   const STYLE_ID = "rastreio-ml-clean-window-style";
@@ -25,7 +27,9 @@
     { selector: ".maplibregl-map", root: "self", label: "MapLibre" },
     { selector: ".leaflet-container", root: "self", label: "Leaflet" },
     { selector: ".ol-viewport", root: "self", label: "OpenLayers" },
-    { selector: ".H_mapContainer", root: "self", label: "HERE Maps" }
+    { selector: ".H_mapContainer", root: "self", label: "HERE Maps" },
+    { selector: 'iframe[src*="google.com/maps"], iframe[src*="maps.google."]', root: "self", label: "Google Maps incorporado" },
+    { selector: 'iframe[src*="mapbox"], iframe[src*="maplibre"]', root: "self", label: "Mapa incorporado" }
   ];
 
   function showNotice(message, isError = false) {
@@ -38,6 +42,7 @@
     }
     notice.textContent = message;
     notice.style.background = isError ? "#8f2626" : "#202733";
+    debug.notice = message;
   }
 
   function restorePage() {
@@ -111,6 +116,8 @@
       keptElements,
       mapElement: mapRoot
     };
+    debug.state = "map-found";
+    debug.mapType = label;
     showNotice("Mapa identificado: " + label + ". Pressione Esc para restaurar a página.");
     window.addEventListener("keydown", (event) => {
       if (event.key === "Escape") restorePage();
@@ -134,6 +141,7 @@
   }
 
   if (findMap()) return;
+  debug.state = "searching";
   showNotice("Rastreio ML: procurando mapa compatível (Google Maps, Mapbox, MapLibre, Leaflet, OpenLayers ou HERE)…");
 
   observer = new MutationObserver(() => {
@@ -152,6 +160,7 @@
       const reason = isIFood
         ? "O iFood não exibiu um mapa reconhecido neste pedido. Alguns tipos de entrega não mostram mapa; a página foi mantida intacta."
         : "Não encontrei um mapa compatível nesta página. O conteúdo foi mantido intacto.";
+      debug.state = "not-found";
       showNotice(reason, true);
     }
   }, 120000);
