@@ -37,6 +37,18 @@ function currentTabUrl() {
   });
 }
 
+async function waitForTabComplete(tabId, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+
+  while (Date.now() < deadline) {
+    const tab = await browser.tabs.get(tabId);
+    if (tab.status === "complete") return;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+
+  throw new Error("A página demorou demais para carregar. A janela foi aberta, mas o conteúdo não foi alterado.");
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -50,12 +62,13 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   status.textContent = "Preparando a janela limpa…";
 
-  // Inicia a solicitação de permissão diretamente no clique do usuário.
   const targetPromise = typedUrl ? Promise.resolve(typedUrl) : currentTabUrl();
   let permissionPromise;
+
   try {
+    // A solicitação começa diretamente no clique do usuário, como exige a API.
     permissionPromise = browser.permissions.request({ origins: OPTIONAL_ORIGINS });
-  } catch (error) {
+  } catch {
     status.textContent = "O Firefox não conseguiu solicitar a permissão para o Mercado Livre.";
     button.disabled = false;
     return;
@@ -67,17 +80,18 @@ form.addEventListener("submit", async (event) => {
       throw new Error("A permissão para acessar o Mercado Livre não foi concedida. Nenhuma janela foi aberta.");
     }
 
-    status.textContent = "Abrindo a janela sem barras do navegador…";
+    status.textContent = "Abrindo uma janela sem barras do navegador…";
     const cleanWindow = await browser.windows.create({
       url: targetUrl,
       type: "popup",
       state: "maximized",
-      focused: true
+      focused: true,
+      populate: true
     });
 
     const tabId = cleanWindow.tabs && cleanWindow.tabs[0] && cleanWindow.tabs[0].id;
     if (typeof tabId !== "number") {
-      throw new Error("A janela foi aberta, mas não consegui identificar a página para preparar o mapa.");
+      throw new Error("A janela foi aberta, mas o Firefox não retornou a aba para preparar o mapa.");
     }
 
     status.textContent = "Aguardando o Mercado Livre terminar de carregar…";
@@ -88,9 +102,10 @@ form.addEventListener("submit", async (event) => {
       target: { tabId },
       files: ["map-window.js"]
     });
+
     const injectionError = results && results.find((item) => item.error);
     if (injectionError) {
-      throw new Error("A janela abriu, mas o Firefox não conseguiu preparar o mapa: " + injectionError.error.message);
+      throw new Error("A janela abriu, mas não foi possível preparar o mapa: " + injectionError.error.message);
     }
 
     window.close();
