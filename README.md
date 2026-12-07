@@ -36,6 +36,23 @@ A versão Python/pywebview continua disponível para Windows e mantém a experi�
 
 O executável atual é exclusivo do Windows. Ele não é o instalador de Linux, macOS, Android ou iOS.
 
+## Firefox: mapa isolado em uma nova aba
+
+A pasta `extension/firefox` contém uma extensão WebExtension Manifest V3 própria para Firefox. Ela abre o endereço informado em uma nova aba e tenta deixar visível somente o elemento do Google Maps (`.gm-style`). Não depende do Chrome nem da versão Windows em Python.
+
+### Instalar para testar no Firefox
+
+1. Baixe o código desta branch em **Code → Download ZIP** e extraia o arquivo.
+2. No Firefox, abra `about:debugging`.
+3. Entre em **Este Firefox**.
+4. Clique em **Carregar extensão temporária…**.
+5. Selecione `extension/firefox/manifest.json` dentro da pasta extraída.
+6. Clique no ícone de extensões, abra **Rastreio ML — Mapa Limpo**, cole o link HTTPS e clique em **Abrir mapa**.
+
+O campo começa vazio. A extensão só recebe permissão para atuar nos domínios do Mercado Livre listados no manifesto; não pede acesso ao histórico ou a todas as abas. O login, se necessário, é feito diretamente no site do Mercado Livre.
+
+**Atenção:** a instalação temporária é para teste e é removida quando o Firefox é reiniciado. Para instalar permanentemente como extensão normal, o pacote precisa passar pelo processo de assinatura/distribuição da Mozilla. A extensão tenta isolar o mapa identificando `.gm-style`; caso o Mercado Livre mude a estrutura da página ou use um mapa inacessível dentro de outro frame, o recorte pode não funcionar e a página completa continuará visível.
+
 ## Mapa isolado em uma nova aba (Chrome/Edge/Brave)
 
 A pasta `extension/chromium` contém uma extensão Manifest V3 para navegadores Chromium. Ela abre o link informado em uma nova aba e injeta o isolamento do mapa nessa própria página, sem depender do aplicativo Windows.
