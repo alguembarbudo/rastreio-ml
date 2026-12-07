@@ -40,6 +40,29 @@ O executável atual é exclusivo do Windows. Ele não é o instalador de Linux, 
 
 A extensão abre uma cópia da página de acompanhamento em uma janela especial do Firefox, sem a interface normal do navegador: barra de endereço, abas, menus e favoritos. A aba original permanece aberta e sem modificações.
 
+### Instalação permanente (versão assinada)
+
+A instalação temporária por `about:debugging` é somente para desenvolvimento. Para uso normal, o projeto prepara uma versão **não listada e assinada pela Mozilla**, distribuída pelo GitHub. Depois de instalada, ela permanece no Firefox após reiniciar e consulta o manifesto de atualização do projeto.
+
+O processo automatizado está em `.github/workflows/sign-firefox.yml`. Para habilitá-lo, o responsável pelo repositório precisa:
+
+1. Criar/usar uma conta de desenvolvedor Mozilla e gerar credenciais de API em [AMO](https://addons.mozilla.org/developers/addon/api/key/).
+2. No GitHub, abrir **Settings → Secrets and variables → Actions → New repository secret**.
+3. Cadastrar `AMO_JWT_ISSUER` (JWT issuer) e `AMO_JWT_SECRET` (JWT secret). Nunca colocar essas credenciais no código ou em mensagens.
+4. Integrar esta branch à branch principal para disponibilizar o workflow de assinatura.
+5. Em **Actions → Assinar e publicar extensão Firefox → Run workflow**, executar a assinatura.
+
+O workflow valida o pacote, solicita assinatura não listada à Mozilla, publica o XPI em uma GitHub Release e atualiza o feed para futuras atualizações automáticas. A assinatura depende da aprovação/validação da Mozilla; o workflow não consegue garantir aprovação nem produzir o XPI assinado sem as credenciais do titular da conta.
+
+### Instalar o XPI assinado
+
+1. Baixe `rastreio-ml-firefox-vX.Y.Z.xpi) na seção [Releases](https://github.com/alguembarbudo/rastreio-ml/releases).
+2. No Firefox, abra **about:addons**.
+3. Abra o menu de ferramentas (ícone de engrenagem) e escolha **Instalar extensão de um arquivo**.
+4. Selecione o arquivo `.xpi` e confirme **Adicionar**.
+
+A partir daí, a extensão deixa de ser temporária e continua instalada após reiniciar o Firefox. Atualizações futuras são publicadas pelo mesmo workflow e entregues pelo feed HTTPS configurado no manifesto.
+
 ### Como usar
 
 1. No Firefox normal, abra o acompanhamento do pedido.
