@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Rastreio ML — Janela Limpa</title>
+  <title>Rastreio ML + iFood — Janela Limpa</title>
   <link rel="stylesheet" href="popup.css">
   <script src="popup.js" defer></script>
 </head>
 <body>
   <main>
     <h1>Janela limpa do rastreio</h1>
-    <p>Primeiro entre na compra e abra a página de acompanhamento no Firefox normal. Depois, use a extensão para copiar essa página para uma janela sem barra de endereço, abas, menus ou favoritos. A página original permanece intacta.</p>
+    <p>Funciona com acompanhamentos do Mercado Livre e iFood. Abra primeiro a página do pedido no Firefox normal e depois crie a janela sem barras.</p>
     <form id="open-form">
       <label for="tracking-url">Link do acompanhamento (opcional)</label>
       <input id="tracking-url" type="url" inputmode="url" autocomplete="url"
@@ -19,7 +19,7 @@
       <button id="open-window" type="submit">Abrir em janela limpa</button>
     </form>
     <p id="status" role="status" aria-live="polite"></p>
-    <small>O mapa só será isolado na nova janela quando aparecer. Se você ainda estiver na página geral da compra, abra primeiro o acompanhamento na janela normal. Pressione Esc na janela limpa para restaurar a página completa.</small>
+    <small>Para iFood, use a página Pedidos → acompanhar do pedido. Nem todo pedido disponibiliza mapa. Se não houver um mapa reconhecido, o conteúdo da página permanece visível. Pressione Esc na janela limpa para restaurar a página completa.</small>
   </main>
 </body>
 </html>
