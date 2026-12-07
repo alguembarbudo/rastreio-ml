@@ -22,7 +22,7 @@
           "none"
         ]
       },
-      "update_url": "https://raw.githubusercontent.com/alguembarbudo/rastreio-ml/feature/map-only-browser-extension/extension/firefox/updates.json"
+      "update_url": "https://raw.githubusercontent.com/alguembarbudo/rastreio-ml/main/extension/firefox/updates.json"
     }
   },
   "action": {
