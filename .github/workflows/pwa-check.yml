@@ -69,7 +69,7 @@ jobs:
           node --check extension/chromium/popup.js
           node --check extension/chromium/map-only.js
           node --check extension/firefox/popup.js
-          node --check extension/firefox/map-only.js
+          node --check extension/firefox/map-window.js
 
       - name: Empacotar extensão Firefox
         run: |
