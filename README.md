@@ -36,22 +36,26 @@ A versão Python/pywebview continua disponível para Windows e mantém a experi�
 
 O executável atual é exclusivo do Windows. Ele não é o instalador de Linux, macOS, Android ou iOS.
 
-## Firefox: mapa isolado em uma nova aba
+## Firefox: isolar o mapa somente quando você pedir
 
-A pasta `extension/firefox` contém uma extensão WebExtension Manifest V3 própria para Firefox. Ela abre o endereço informado em uma nova aba e tenta deixar visível somente o elemento do Google Maps (`.gm-style`). Não depende do Chrome nem da versão Windows em Python.
+A extensão de Firefox agora trabalha sob demanda: ela **não modifica nenhuma página automaticamente**. Você abre a compra normalmente, faz login se necessário e navega até o acompanhamento. Só depois, quando o mapa estiver visível, você clica no botão da extensão para isolar o mapa. Um segundo clique restaura a página completa.
 
 ### Instalar para testar no Firefox
 
-1. Baixe o código desta branch em **Code → Download ZIP** e extraia o arquivo.
+1. Baixe o código desta branch em **Code → Download ZIP** e extraia.
 2. No Firefox, abra `about:debugging`.
 3. Entre em **Este Firefox**.
 4. Clique em **Carregar extensão temporária…**.
 5. Selecione `extension/firefox/manifest.json` dentro da pasta extraída.
-6. Clique no ícone de extensões, abra **Rastreio ML — Mapa Limpo**, cole o link HTTPS e clique em **Abrir mapa**.
+6. Abra uma compra ou página de rastreio normalmente. A extensão não vai alterar nada.
+7. Quando o mapa aparecer, clique no ícone da extensão e escolha **Isolar mapa desta página**.
+8. Para voltar, clique novamente no ícone e em **Restaurar página completa**.
 
-O campo começa vazio. A extensão só recebe permissão para atuar nos domínios do Mercado Livre listados no manifesto; não pede acesso ao histórico ou a todas as abas. O login, se necessário, é feito diretamente no site do Mercado Livre.
+Também é possível colar um link na extensão e usar **Abrir página normalmente**. Isso apenas abre outra aba, sem recortar ou esconder nenhum conteúdo.
 
-**Atenção:** a instalação temporária é para teste e é removida quando o Firefox é reiniciado. Para instalar permanentemente como extensão normal, o pacote precisa passar pelo processo de assinatura/distribuição da Mozilla. A extensão tenta isolar o mapa identificando `.gm-style`; caso o Mercado Livre mude a estrutura da página ou use um mapa inacessível dentro de outro frame, o recorte pode não funcionar e a página completa continuará visível.
+A extensão só injeta o código após o clique explícito e só funciona nos domínios do Mercado Livre. Utiliza as permissões `activeTab` e `scripting`, em vez de ficar executando um script em todas as páginas do site. Se não encontrar o mapa, informa isso e deixa a página intacta.
+
+**Atenção:** a instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla. O recorte ainda depende de o Mercado Livre renderizar um elemento de mapa acessível como `.gm-style`; mudanças no site podem impedir a identificação.
 
 ## Mapa isolado em uma nova aba (Chrome/Edge/Brave)
 
