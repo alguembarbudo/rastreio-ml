@@ -25,6 +25,7 @@ for name in ("popup.html", "popup.css", "popup.js", "map-window.js"):
 popup_html = (ROOT / "popup.html").read_text(encoding="utf-8")
 assert 'id="tracking-url"' in popup_html and "value=" not in popup_html
 assert "Abrir em janela limpa" in popup_html
+assert "Abra primeiro" in popup_html
 
 popup_js = (ROOT / "popup.js").read_text(encoding="utf-8")
 assert "browser.windows.create" in popup_js
@@ -32,6 +33,7 @@ assert 'type: "popup"' in popup_js
 assert 'state: "maximized"' in popup_js
 assert "browser.scripting.executeScript" in popup_js
 assert "browser.permissions.request" in popup_js
+assert "Promise.all([targetPromise, permissionPromise])" in popup_js
 assert "map-window.js" in popup_js
 
 injector = (ROOT / "map-window.js").read_text(encoding="utf-8")
@@ -40,5 +42,6 @@ assert "MutationObserver" in injector
 assert "120000" in injector
 assert 'event.key === "Escape"' in injector
 assert "window.__rastreioMlCleanWindowStarted" in injector
+assert 'attributeFilter: ["class", "style", "hidden"]' in injector
 
 print("Extensão Firefox de janela limpa validada com sucesso.")
