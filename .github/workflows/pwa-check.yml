@@ -10,7 +10,7 @@ on:
       - "sw.js"
       - "manifest.webmanifest"
       - "icons/**"
-      - "tests/check_pwa.py"
+      - "tests/check_pwa.py"\n      - "tests/check_extension.py"\n      - "extension/chromium/**"
       - ".github/workflows/pwa-check.yml"
   pull_request:
     paths:
@@ -51,4 +51,4 @@ jobs:
       - name: Verificar sintaxe JavaScript
         run: |
           node --check app.js
-          node --check sw.js
+          node --check sw.js\n          node --check extension/chromium/popup.js\n          node --check extension/chromium/map-only.js\n\n      - name: Validar extensão Chromium\n        run: python tests/check_extension.py
