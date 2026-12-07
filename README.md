@@ -36,9 +36,9 @@ A versão Python/pywebview continua disponível para Windows e mantém a experi�
 
 O executável atual é exclusivo do Windows. Ele não é o instalador de Linux, macOS, Android ou iOS.
 
-## Firefox: isolar o mapa somente quando você pedir
+## Firefox: janela limpa com o mapa
 
-A extensão de Firefox agora trabalha sob demanda: ela **não modifica nenhuma página automaticamente**. Você abre a compra normalmente, faz login se necessário e navega até o acompanhamento. Só depois, quando o mapa estiver visível, você clica no botão da extensão para isolar o mapa. Um segundo clique restaura a página completa.
+A extensão abre uma cópia da página atual em uma janela especial do Firefox, sem a interface normal do navegador: barra de endereço, abas, menus e favoritos. A aba original permanece aberta e sem modificações. Na janela nova, o script espera o Google Maps aparecer e então tenta expandi-lo para ocupar a janela. O isolamento não é executado na página original.
 
 ### Instalar para testar no Firefox
 
@@ -46,16 +46,16 @@ A extensão de Firefox agora trabalha sob demanda: ela **não modifica nenhuma p
 2. No Firefox, abra `about:debugging`.
 3. Entre em **Este Firefox**.
 4. Clique em **Carregar extensão temporária…**.
-5. Selecione `extension/firefox/manifest.json` dentro da pasta extraída.
-6. Abra uma compra ou página de rastreio normalmente. A extensão não vai alterar nada.
-7. Quando o mapa aparecer, clique no ícone da extensão e escolha **Isolar mapa desta página**.
-8. Para voltar, clique novamente no ícone e em **Restaurar página completa**.
+5. Selecione `extension/firefox/manifest.json`.
+6. Abra a página da compra ou do rastreio no Firefox normal.
+7. Clique no ícone da extensão e em **Abrir em janela limpa**. Deixe o campo vazio para copiar a página atual ou cole um link HTTPS válido do Mercado Livre.
+8. Quando o Firefox pedir permissão para acessar os domínios do Mercado Livre, permita para a extensão funcionar na janela limpa.
 
-Também é possível colar um link na extensão e usar **Abrir página normalmente**. Isso apenas abre outra aba, sem recortar ou esconder nenhum conteúdo.
+Na janela nova, o mapa é isolado somente quando o elemento do Google Maps estiver visível. Se nenhum mapa aparecer em até dois minutos, o script para de procurar e deixa a página completa na janela. Pressione **Esc** na janela limpa para restaurar o conteúdo completo. A aba original nunca é alterada.
 
-A extensão só injeta o código após o clique explícito e só funciona nos domínios do Mercado Livre. Utiliza as permissões `activeTab` e `scripting`, em vez de ficar executando um script em todas as páginas do site. Se não encontrar o mapa, informa isso e deixa a página intacta.
+A janela usa o tipo `popup` da API `browser.windows.create()`, que remove a interface normal do navegador (barra de endereço, barras de ferramentas e abas). A moldura e os controles da janela do próprio Windows podem continuar visíveis.
 
-**Atenção:** a instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla. O recorte ainda depende de o Mercado Livre renderizar um elemento de mapa acessível como `.gm-style`; mudanças no site podem impedir a identificação.
+**Atenção:** a instalação temporária é removida quando o Firefox é reiniciado. A distribuição permanente exige assinatura da Mozilla. O isolamento depende de o site apresentar um mapa acessível pelo seletor `.gm-style`; mudanças no HTML do Mercado Livre podem impedir o recorte.
 
 ## Mapa isolado em uma nova aba (Chrome/Edge/Brave)
 
