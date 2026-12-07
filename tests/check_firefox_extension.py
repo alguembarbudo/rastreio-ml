@@ -36,7 +36,7 @@ popup_js = (ROOT / "popup.js").read_text(encoding="utf-8")
 assert "browser.windows.create" in popup_js
 assert 'type: "popup"' in popup_js
 assert 'state: "maximized"' in popup_js
-assert "populate: true" in popup_js
+assert "cleanWindow.tabs && cleanWindow.tabs[0]" in popup_js
 assert "browser.tabs.get(tabId)" in popup_js
 assert "waitForTabComplete(tabId, 90000)" in popup_js
 assert "async function waitForTabComplete" in popup_js
