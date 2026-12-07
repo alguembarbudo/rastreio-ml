@@ -32,6 +32,7 @@
   }
 
   function isolateMap(map) {
+    if (window.__rastreioMlCleanWindowState) return true;
     if (!map || !map.parentElement || !document.body || !document.head) return false;
     const rect = map.getBoundingClientRect();
     if (rect.width < 120 || rect.height < 120) return false;
@@ -97,7 +98,20 @@
     return false;
   }
 
+  function showNotice(message, isError = false) {
+    let notice = document.getElementById("rastreio-ml-map-notice");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "rastreio-ml-map-notice";
+      notice.style.cssText = "position:fixed;z-index:2147483647;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:8px;background:#202733;color:#fff;font:13px system-ui,sans-serif;box-shadow:0 2px 12px #0005";
+      (document.body || document.documentElement).appendChild(notice);
+    }
+    notice.textContent = message;
+    notice.style.background = isError ? "#8f2626" : "#202733";
+  }
+
   if (findMap()) return;
+  showNotice("Rastreio ML: aguardando o mapa aparecer nesta página…");
 
   observer = new MutationObserver(() => {
     findMap();
@@ -106,5 +120,8 @@
 
   timeoutId = setTimeout(() => {
     if (observer) observer.disconnect();
+    if (!window.__rastreioMlCleanWindowState) {
+      showNotice("Não encontrei o mapa nesta página. Abra o acompanhamento da entrega; a página foi mantida sem alterações.", true);
+    }
   }, 120000);
 })();
