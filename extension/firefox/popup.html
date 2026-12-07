@@ -3,26 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Rastreio ML — Mapa Limpo</title>
+  <title>Rastreio ML — Janela Limpa</title>
   <link rel="stylesheet" href="popup.css">
   <script src="popup.js" defer></script>
 </head>
 <body>
   <main>
-    <h1>Rastreio ML</h1>
-    <p>Primeiro abra a página da compra normalmente. Entre na compra e chegue ao acompanhamento sem a extensão alterar a página.</p>
-    <form id="form">
-      <label for="url">Link da compra ou do rastreio</label>
-      <input id="url" type="url" inputmode="url" autocomplete="url" placeholder="https://..." required>
-      <button type="submit">Abrir página normalmente</button>
+    <h1>Janela limpa do rastreio</h1>
+    <p>Abre a página em outra janela do Firefox, sem barra de endereço, abas, menus ou favoritos. A aba original permanece intacta.</p>
+    <form id="open-form">
+      <label for="tracking-url">Link da compra ou do rastreio (opcional)</label>
+      <input id="tracking-url" type="url" inputmode="url" autocomplete="url"
+        autocapitalize="off" spellcheck="false"
+        placeholder="Vazio = usar a página atual">
+      <button id="open-window" type="submit">Abrir em janela limpa</button>
     </form>
-
-    <hr>
-    <h2>Quando o mapa estiver visível</h2>
-    <p>Volte a esta extensão e clique abaixo. O mapa só será isolado por sua solicitação. Clique novamente para restaurar a página completa.</p>
-    <button id="toggle-map" type="button">Isolar mapa desta página</button>
     <p id="status" role="status" aria-live="polite"></p>
-    <small>O campo começa vazio. A extensão não pede nem lê suas credenciais. O login é sempre feito diretamente no Mercado Livre.</small>
+    <small>Para melhor resultado, use quando o acompanhamento estiver aberto. O mapa será isolado somente na nova janela. Pressione Esc nessa janela para restaurar a página completa.</small>
   </main>
 </body>
 </html>
