@@ -98,8 +98,7 @@ form.addEventListener("submit", async (event) => {
       url: target.url,
       type: "popup",
       state: "maximized",
-      focused: true,
-      populate: true
+      focused: true
     });
 
     const tabId = cleanWindow.tabs && cleanWindow.tabs[0] && cleanWindow.tabs[0].id;
