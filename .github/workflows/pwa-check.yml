@@ -1,0 +1,54 @@
+name: Validar PWA multiplataforma
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "style.css"
+      - "app.js"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "icons/**"
+      - "tests/check_pwa.py"
+      - ".github/workflows/pwa-check.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "style.css"
+      - "app.js"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "icons/**"
+      - "tests/check_pwa.py"
+      - ".github/workflows/pwa-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validar interface web/PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validar HTML, manifesto, ícones e privacidade
+        run: python tests/check_pwa.py
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verificar sintaxe JavaScript
+        run: |
+          node --check app.js
+          node --check sw.js

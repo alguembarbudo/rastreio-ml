@@ -1,102 +1,119 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rastreio Mercado Livre – mapa flutuante</title>
-<style>
-  :root{--bg:#f5f5f5;--card:#fff;--tx:#222;--mut:#666;--bd:#d0d0d0;--ac:#3483fa;--er:#c62828}
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){--bg:#121212;--card:#1e1e1e;--tx:#eee;--mut:#aaa;--bd:#444;--ac:#5c9dff;--er:#ef5350}
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--tx);font-family:Segoe UI,system-ui,Arial,sans-serif;
-       display:flex;justify-content:center;padding:32px 16px}
-  main{width:100%;max-width:560px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:24px}
-  h1{font-size:20px;margin:0 0 4px}
-  p{color:var(--mut);font-size:14px;line-height:1.5}
-  input{width:100%;padding:12px;font-size:15px;border:1px solid var(--bd);border-radius:8px;
-        background:var(--bg);color:var(--tx);margin-top:8px}
-  button{margin-top:12px;padding:12px 18px;font-size:15px;border:0;border-radius:8px;
-         background:var(--ac);color:#fff;cursor:pointer}
-  #msg{min-height:20px;margin-top:10px;font-size:13px;color:var(--er)}
-  ol{color:var(--mut);font-size:14px;line-height:1.6;padding-left:20px}
-  a{color:var(--ac)}
-  .aviso{margin-top:20px;padding:14px 16px;border:1px solid var(--ac);border-radius:8px;font-size:13px;line-height:1.55}
-  .aviso h2{font-size:14px;margin:0 0 6px}
-  .aviso ul{margin:6px 0 0;padding-left:18px;color:var(--tx)}
-  .aviso li{margin-bottom:4px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3483fa">
+  <meta name="description" content="Abra o rastreio de uma compra do Mercado Livre em qualquer dispositivo.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rastreio ML">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Rastreio ML — mapa de entrega</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
 </head>
 <body>
-<main>
-  <h1>Mapa de rastreio flutuante</h1>
-  <p>Cole o endereço da página de rastreio do Mercado Livre e abra só o mapa numa janelinha sempre no topo.</p>
+  <main class="app-shell">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="presentation">
+          <path d="M9 17 25 11l15 6 15-6v36l-15 6-15-6-16 6V17Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M25 11v36M40 17v36" fill="none" stroke="currentColor" stroke-width="3.5"/>
+          <path d="M41 15c-7 0-12 5.2-12 11.6 0 8.4 12 20.2 12 20.2s12-11.8 12-20.2C53 20.2 48 15 41 15Z" fill="#fff" stroke="currentColor" stroke-width="3"/>
+          <circle cx="41" cy="26.5" r="4" fill="#3483fa"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">RASTREIO MULTIPLATAFORMA</p>
+        <h1>Mapa de rastreio</h1>
+        <p class="subtitle">Acesse o acompanhamento da sua entrega no computador ou no celular.</p>
+      </div>
+    </header>
 
-  <input id="url" type="url" placeholder="https://myaccount.mercadolivre.com.br/post-purchase/..." autofocus>
-  <button id="abrir">Abrir mapa</button>
-  <div id="msg"></div>
+    <section class="card tracker" aria-labelledby="tracker-title">
+      <div class="section-heading">
+        <span class="step">01</span>
+        <div>
+          <h2 id="tracker-title">Cole o endereço do rastreio</h2>
+          <p>Use o link da página de acompanhamento do Mercado Livre.</p>
+        </div>
+      </div>
 
-  <div class="aviso" role="note">
-    <h2>Privacidade e segurança</h2>
-    <ul>
-      <li><b>Esta página não pede nem guarda senhas, e-mails, cartões ou qualquer credencial.</b> O campo acima serve só para o endereço do rastreio. Nunca digite senhas nele.</li>
-      <li>Não existe servidor: o endereço é tratado apenas no seu navegador e passado ao app no seu computador. Nada é enviado ao autor do projeto nem a terceiros.</li>
-      <li>O login é feito dentro da janela do app, direto no site do Mercado Livre. O app não vê, não lê e não grava a sua senha.</li>
-      <li>Como em qualquer navegador, o site do Mercado Livre mantém a sua sessão (cookies) numa pasta local do seu usuário (<code>.rastreio_ml</code>). Para apagar, feche o app e exclua essa pasta.</li>
-      <li>O último endereço usado fica salvo só no seu computador, para facilitar. Ele não é uma credencial.</li>
-    </ul>
-  </div>
+      <form id="tracking-form" novalidate>
+        <label for="tracking-url">Endereço HTTPS do Mercado Livre</label>
+        <input
+          id="tracking-url"
+          name="tracking-url"
+          type="url"
+          inputmode="url"
+          autocomplete="url"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="https://myaccount.mercadolivre.com.br/..."
+          required
+        >
+        <button class="button primary" type="submit">
+          <span>Abrir mapa no navegador</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      </form>
 
-  <h2 style="font-size:15px;margin-top:24px">Primeira vez?</h2>
-  <ol>
-    <li>Baixe o <b>rastreio_ml.exe</b> na aba <a id="rel" href="#" target="_blank" rel="noopener">Releases</a> deste repositório.</li>
-    <li>Execute-o uma vez. Isso conecta o app a esta página (só para o seu usuário).</li>
-    <li>Na tela do app, clique em “Fazer login”, entre na sua conta do Mercado Livre e feche a janela.</li>
-    <li>Volte aqui, cole o endereço e clique em “Abrir mapa”. Se o navegador perguntar, permita abrir o app.</li>
-  </ol>
-</main>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+      <a id="fallback-link" class="fallback-link" hidden target="_blank" rel="noopener noreferrer">Abrir o rastreio neste link</a>
 
-<script>
-(function () {
-  var input = document.getElementById('url');
-  var msg = document.getElementById('msg');
+      <div class="divider"></div>
 
-  // Link da aba Releases, deduzido do endereço do GitHub Pages (usuario.github.io/repo)
-  try {
-    var host = location.hostname.split('.');
-    var repo = location.pathname.split('/').filter(Boolean)[0];
-    if (host[1] === 'github' && repo) {
-      document.getElementById('rel').href = 'https://github.com/' + host[0] + '/' + repo + '/releases';
-    }
-  } catch (e) {}
+      <div class="section-heading compact">
+        <span class="step">02</span>
+        <div>
+          <h2>Instale ou use como aplicativo</h2>
+          <p>Adicione esta página à tela inicial ou ao menu de aplicativos, quando o navegador oferecer suporte.</p>
+        </div>
+      </div>
+      <div class="button-row">
+        <button id="install-app" class="button secondary" type="button">Instalar aplicativo</button>
+        <button id="windows-app" class="button outline" type="button" hidden>Janela flutuante do Windows</button>
+      </div>
+      <p id="platform-help" class="small-note"></p>
+    </section>
 
-  try { input.value = localStorage.getItem('ultimaUrl') || ''; } catch (e) {}
+    <section class="card how-to">
+      <h2>Como funciona</h2>
+      <div class="how-grid">
+        <div class="how-item">
+          <span class="how-icon" aria-hidden="true">1</span>
+          <div><strong>Informe o link</strong><p>Cole o endereço HTTPS de rastreio do Mercado Livre.</p></div>
+        </div>
+        <div class="how-item">
+          <span class="how-icon" aria-hidden="true">2</span>
+          <div><strong>Abra o acompanhamento</strong><p>A versão web abre o rastreio em outra aba do navegador.</p></div>
+        </div>
+        <div class="how-item">
+          <span class="how-icon" aria-hidden="true">3</span>
+          <div><strong>Use em seus dispositivos</strong><p>Instale a página como PWA quando seu navegador permitir.</p></div>
+        </div>
+      </div>
+    </section>
 
-  function valida(u) {
-    try {
-      var x = new URL(u);
-      var h = x.hostname.toLowerCase();
-      var ok = h === 'mercadolivre.com.br' || h.endsWith('.mercadolivre.com.br') ||
-               h === 'mercadolibre.com' || h.endsWith('.mercadolibre.com');
-      return x.protocol === 'https:' && ok;
-    } catch (e) { return false; }
-  }
+    <section class="privacy">
+      <h2>Privacidade e segurança</h2>
+      <p><strong>Esta página não pede, lê, armazena nem envia senhas, e-mails, cartões ou qualquer credencial.</strong> O campo serve somente para o endereço do rastreio. Nunca digite sua senha nele.</p>
+      <ul>
+        <li>Não existe servidor próprio, banco de dados, telemetria ou analytics. O endereço é validado localmente no navegador e aberto diretamente no Mercado Livre.</li>
+        <li>O login, quando necessário, é feito diretamente no site do Mercado Livre, fora desta página.</li>
+        <li>O último endereço fica salvo somente no armazenamento local do seu navegador, para facilitar o próximo acesso. Você pode apagá-lo limpando os dados deste site.</li>
+        <li>Somente endereços HTTPS dos domínios <code>mercadolivre.com.br</code> e <code>mercadolibre.com</code> são aceitos.</li>
+      </ul>
+    </section>
 
-  function abrir() {
-    var u = input.value.trim();
-    if (!valida(u)) {
-      msg.textContent = 'Cole um endereço https do Mercado Livre (mercadolivre.com.br).';
-      return;
-    }
-    msg.textContent = '';
-    try { localStorage.setItem('ultimaUrl', u); } catch (e) {}
-    location.href = 'rastreioml://abrir?url=' + encodeURIComponent(u);
-  }
-
-  document.getElementById('abrir').addEventListener('click', abrir);
-  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') abrir(); });
-})();
-</script>
+    <footer class="footer">
+      <span>Rastreio ML · aplicação web</span>
+      <a id="release-link" href="https://github.com/alguembarbudo/rastreio-ml/releases" target="_blank" rel="noopener noreferrer">Aplicativo Windows</a>
+    </footer>
+  </main>
 </body>
 </html>
