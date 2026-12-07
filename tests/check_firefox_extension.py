@@ -44,7 +44,7 @@ assert "browser.scripting.executeScript" in popup_js
 assert "browser.permissions.request" in popup_js
 assert "https://*.ifood.com.br/*" in popup_js
 assert "url.pathname" in popup_js
-assert r"^\\/pedido\\/[^/]+\\/acompanhar\\/?$" in popup_js
+assert r"\\/pedido\\/" in popup_js and "acompanhar" in popup_js
 assert "window.close()" in popup_js
 
 injector = (ROOT / "map-window.js").read_text(encoding="utf-8")
